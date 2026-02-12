@@ -1,0 +1,15 @@
+REPORTE DE MANTENIMIENTO PREDICTIVO - FIEMEC
+""
+Número de Reporte:,REP-20260211-0020
+Fecha:,2026-02-11 10:15
+Técnico:,
+""
+RESUMEN
+Equipos Analizados:,1
+Falla Inminente:,0
+Requieren Mantenimiento:,0
+Probabilidad Promedio:,45.27%
+""
+RESULTADOS DETALLADOS
+Código,Nombre,Probabilidad,Alerta,Mantenimiento,Recomendación
+MOT-001,Motor Principal,45.27%,ADVERTENCIA,NO,⚠️ **Programar mantenimiento en las próximas 48 horas** • Reducir carga operativa si es posible • Re

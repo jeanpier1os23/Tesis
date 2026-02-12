@@ -1,0 +1,16 @@
+REPORTE DE MANTENIMIENTO PREDICTIVO - FIEMEC
+""
+Número de Reporte:,REP-20260211-0006
+Fecha:,2026-02-11 10:12
+Técnico:,
+""
+RESUMEN
+Equipos Analizados:,2
+Falla Inminente:,0
+Requieren Mantenimiento:,1
+Probabilidad Promedio:,52.38%
+""
+RESULTADOS DETALLADOS
+Código,Nombre,Probabilidad,Alerta,Mantenimiento,Recomendación
+BOM-002,Bomba Hidráulica,58.73%,ADVERTENCIA,SI,⚠️ **Programar mantenimiento en las próximas 48 horas** • Reducir carga operativa si es posible
+MOT-001,Motor Principal,46.04%,ADVERTENCIA,NO,⚠️ **Programar mantenimiento en las próximas 48 horas** • Reducir carga operativa si es posible • Re

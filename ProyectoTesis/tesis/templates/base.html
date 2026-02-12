@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FIEMEC - Mantenimiento Predictivo{% endblock %}</title>
+    
+    {% load static %}
+    {% load django_bootstrap5 %}
+    {% bootstrap_css %}
+    {% bootstrap_javascript %}
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    
+    {% if request.resolver_match.url_name != 'login' and request.resolver_match.url_name != 'home' and request.path != '/login/' and request.path != '/' %}
+    <!-- Wrapper con Sidebar -->
+    <div class="wrapper">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="{% url 'dashboard' %}" class="brand-logo">
+                    <div class="brand-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="brand-text">
+                        FIEMEC
+                        <span class="brand-sub">Mantenimiento Predictivo</span>
+                    </div>
+                </a>
+            </div>
+            
+            <!-- Perfil de usuario -->
+            {% if user.is_authenticated %}
+            <div class="user-profile">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div>
+                        <div class="user-name">{{ user.get_full_name|default:user.username }}</div>
+                        <span class="user-role-badge">
+                            {% if es_admin %}
+                                Administrador
+                            {% elif es_tecnico %}
+                                Técnico
+                            {% else %}
+                                Usuario
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Menú de navegación -->
+            <ul class="nav-menu">
+                <li class="nav-header">PRINCIPAL</li>
+                <li class="nav-item">
+                    <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                
+                {% if es_tecnico or es_admin %}
+                <li class="nav-header">MANTENIMIENTO</li>
+                <li class="nav-item">
+                    <a href="{% url 'predictor_tiempo_real' %}" class="nav-link {% if request.resolver_match.url_name == 'predictor_tiempo_real' %}active{% endif %}">
+                        <i class="fas fa-robot"></i>
+                        <span>Predictor IA</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'predictor' %}" class="nav-link {% if request.resolver_match.url_name == 'predictor' %}active{% endif %}">
+                        <i class="fas fa-brain"></i>
+                        <span>Modelo Predictivo</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'equipo_list' %}" class="nav-link {% if request.resolver_match.url_name == 'equipo_list' %}active{% endif %}">
+                        <i class="fas fa-cogs"></i>
+                        <span>Equipos</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'historial_reportes' %}" class="nav-link {% if request.resolver_match.url_name == 'historial_reportes' %}active{% endif %}">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Reportes</span>
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% if es_admin %}
+                <li class="nav-header">ADMINISTRACIÓN</li>
+                <li class="nav-item">
+                    <a href="{% url 'admin_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Dashboard Admin</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'admin_usuario_list' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_usuario_list' %}active{% endif %}">
+                        <i class="fas fa-users"></i>
+                        <span>Usuarios</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'grupo_list' %}" class="nav-link {% if request.resolver_match.url_name == 'grupo_list' %}active{% endif %}">
+                        <i class="fas fa-user-tag"></i>
+                        <span>Grupos</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/" class="nav-link" target="_blank">
+                        <i class="fas fa-database"></i>
+                        <span>Django Admin</span>
+                    </a>
+                </li>
+                {% endif %}
+                
+                <li class="nav-header">MI CUENTA</li>
+                <li class="nav-item">
+                    <a href="{% url 'perfil' %}" class="nav-link {% if request.resolver_match.url_name == 'perfil' %}active{% endif %}">
+                        <i class="fas fa-id-card"></i>
+                        <span>Mi Perfil</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'cambiar_password' %}" class="nav-link {% if request.resolver_match.url_name == 'cambiar_password' %}active{% endif %}">
+                        <i class="fas fa-key"></i>
+                        <span>Contraseña</span>
+                    </a>
+                </li>
+                
+                <li class="nav-divider"></li>
+                
+                <li class="nav-item">
+                    <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-link" style="background: none; border: none; width: 100%; text-align: left;">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Cerrar Sesión</span>
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+        
+        <!-- Botón para colapsar sidebar -->
+        <button class="sidebar-toggle" id="sidebarToggle">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        
+        <!-- Contenido principal -->
+        <main class="main-content" id="mainContent">
+            <div class="container-fluid px-0">
+                <!-- Mensajes -->
+                {% bootstrap_messages %}
+                
+                <!-- Título de la página -->
+                {% block page_header %}
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h1 class="h3 mb-1 text-white">
+                            {% block page_icon %}{% endblock %}
+                            {% block page_title %}{% endblock %}
+                        </h1>
+                        <p class="text-muted mb-0">
+                            {% block page_subtitle %}{% endblock %}
+                        </p>
+                    </div>
+                    <div>
+                        {% block page_actions %}{% endblock %}
+                    </div>
+                </div>
+                {% endblock %}
+                
+                <!-- Contenido específico de cada página -->
+                {% block content %}{% endblock %}
+                
+                <!-- Footer -->
+                <footer class="footer mt-5">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-0 text-muted">
+                                <small>
+                                    <i class="fas fa-university me-1"></i>
+                                    FIEMEC - Sistema de Mantenimiento Predictivo
+                                </small>
+                            </p>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <p class="mb-0 text-muted">
+                                <small>
+                                    <i class="fas fa-user me-1"></i>
+                                    {{ user.get_full_name|default:user.username }}
+                                    <span class="badge bg-primary ms-2">
+                                        {% if es_admin %}Administrador
+                                        {% elif es_tecnico %}Técnico
+                                        {% else %}Usuario{% endif %}
+                                    </span>
+                                </small>
+                            </p>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        </main>
+    </div>
+    
+    {% else %}
+    <!-- Contenido sin sidebar (Login) -->
+    <main class="login-wrapper w-100">
+        {% bootstrap_messages %}
+        {% block content_login %}{% endblock %}
+    </main>
+    {% endif %}
+    
+    <!-- Scripts -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sidebar toggle
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('collapsed');
+                    mainContent.classList.toggle('expanded');
+                    
+                    const icon = this.querySelector('i');
+                    if (sidebar.classList.contains('collapsed')) {
+                        icon.classList.remove('fa-chevron-left');
+                        icon.classList.add('fa-chevron-right');
+                    } else {
+                        icon.classList.remove('fa-chevron-right');
+                        icon.classList.add('fa-chevron-left');
+                    }
+                    
+                    // Guardar preferencia
+                    localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+                });
+                
+                // Restaurar preferencia
+                if (localStorage.getItem('sidebarCollapsed') === 'true') {
+                    sidebar.classList.add('collapsed');
+                    mainContent.classList.add('expanded');
+                    sidebarToggle.querySelector('i').classList.remove('fa-chevron-left');
+                    sidebarToggle.querySelector('i').classList.add('fa-chevron-right');
+                }
+            }
+            
+            // Marcar enlace activo
+            const currentPath = window.location.pathname;
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Tooltips
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.map(function(tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

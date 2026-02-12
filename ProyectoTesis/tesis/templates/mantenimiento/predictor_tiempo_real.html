@@ -1,0 +1,867 @@
+<!-- templates/mantenimiento/predictor_tiempo_real.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- ==================== ENCABEZADO CON MÉTRICAS Y BOTONES ==================== -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">
+                <i class="fas fa-robot text-primary me-2"></i>Predictor de Mantenimiento - Tiempo Real
+            </h1>
+            <p class="text-muted mb-0">
+                Análisis predictivo con Random Forest 
+                {% if recall_modelo %}
+                <span class="badge bg-success ms-2">Recall: {{ recall_modelo }}%</span>
+                {% endif %}
+                {% if precision_modelo %}
+                <span class="badge bg-info ms-1">Precisión: {{ precision_modelo }}%</span>
+                {% endif %}
+            </p>
+        </div>
+        
+        <div class="d-flex gap-2 mt-2 mt-md-0">
+            <!-- BOTONES DE GESTIÓN DE EQUIPOS -->
+            <div class="btn-group">
+                <button type="button" class="btn btn-outline-primary dropdown-toggle" 
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-cog me-1"></i>Gestión de Equipos
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <a class="dropdown-item" href="{% url 'equipo_create' %}">
+                            <i class="fas fa-plus-circle text-success me-2"></i>Agregar Nuevo Equipo
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" href="{% url 'equipo_list' %}">
+                            <i class="fas fa-edit text-primary me-2"></i>Gestionar Equipos
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#modalRegistroRapido">
+                            <i class="fas fa-bolt text-warning me-2"></i>Registro Rápido
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#modalEliminar">
+                            <i class="fas fa-trash-alt me-2"></i>Eliminar Equipos
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <a href="{% url 'predictor' %}" class="btn btn-outline-info">
+                <i class="fas fa-chart-line me-1"></i>Modelo Predictivo
+            </a>
+            <a href="{% url 'historial_reportes' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-history me-1"></i>Historial
+            </a>
+        </div>
+    </div>
+
+    <!-- ==================== ALERTA DE MODELO NO ENTRENADO ==================== -->
+    {% if not modelo_entrenado %}
+    <div class="alert alert-warning alert-dismissible fade show mb-4" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+            <div>
+                <strong>¡Atención!</strong> El modelo de IA no está disponible o no ha sido entrenado.
+                {% if request.user.perfilusuario.es_tecnico or request.user.perfilusuario.es_administrador %}
+                <a href="{% url 'entrenar_modelo' %}" class="alert-link">Entrene el modelo aquí</a> 
+                para obtener predicciones más precisas.
+                {% else %}
+                Los resultados serán simulados.
+                {% endif %}
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+
+    <!-- ==================== TARJETA PRINCIPAL ==================== -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-primary text-white py-3">
+            <h5 class="mb-0">
+                <i class="fas fa-list-check me-2"></i>Selección de Equipos para Análisis Predictivo
+            </h5>
+        </div>
+        <div class="card-body p-4">
+            <form method="POST" id="predictorForm">
+                {% csrf_token %}
+                
+                <!-- Filtros y búsqueda -->
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <input type="text" class="form-control" id="searchEquipos" 
+                                   placeholder="Buscar equipo por código, nombre, tipo o ubicación...">
+                            <button class="btn btn-outline-secondary" type="button" id="btnClearSearch">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex gap-2 justify-content-md-end">
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="btnSelectAll">
+                                <i class="fas fa-check-double me-1"></i>Seleccionar todos
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnDeselectAll">
+                                <i class="fas fa-times me-1"></i>Deseleccionar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tabla de equipos -->
+                <div class="table-responsive mb-4" style="max-height: 450px; overflow-y: auto;">
+                    <table class="table table-hover" id="tablaEquipos">
+                        <thead class="table-light position-sticky top-0">
+                            <tr>
+                                <th width="50">
+                                    <input type="checkbox" id="selectAll" class="form-check-input">
+                                </th>
+                                <th>Código</th>
+                                <th>Equipo</th>
+                                <th>Tipo</th>
+                                <th>Ubicación</th>
+                                <th>Estado</th>
+                                <th>Horas Operación</th>
+                                <th>Último Mant.</th>
+                                <th>Fallas Previas</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for equipo in equipos %}
+                            <tr class="equipo-row">
+                                <td>
+                                    <input type="checkbox" name="equipos" 
+                                           value="{{ equipo.codigo }}" 
+                                           class="form-check-input equipo-checkbox"
+                                           data-codigo="{{ equipo.codigo }}"
+                                           data-nombre="{{ equipo.nombre }}"
+                                           data-tipo="{{ equipo.tipo }}">
+                                </td>
+                                <td>
+                                    <code>{{ equipo.codigo }}</code>
+                                </td>
+                                <td>
+                                    <strong>{{ equipo.nombre }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ equipo.marca }} {{ equipo.modelo }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">
+                                        {{ equipo.get_tipo_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <i class="fas fa-map-marker-alt text-muted me-1"></i>
+                                    {{ equipo.ubicacion|truncatechars:20 }}
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if equipo.estado == 'operativo' %}bg-success
+                                        {% elif equipo.estado == 'mantenimiento' %}bg-warning
+                                        {% elif equipo.estado == 'falla' %}bg-danger
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ equipo.get_estado_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 20px; width: 120px;">
+                                        {% with porcentaje=equipo.horas_operacion|floatformat:0|divisibleby:100|default:0 %}
+                                        <div class="progress-bar 
+                                            {% if equipo.horas_operacion > 8000 %}bg-danger
+                                            {% elif equipo.horas_operacion > 5000 %}bg-warning
+                                            {% else %}bg-success{% endif %}" 
+                                             role="progressbar" 
+                                             style="width: ( equipo.horas_operacion|divisibleby:100|default:0 )%"
+                                             title="{{ equipo.horas_operacion|default:0 }} horas">
+                                            {{ equipo.horas_operacion|default:0 }}
+                                        </div>
+                                        {% endwith %}
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if equipo.ultimo_mantenimiento %}
+                                    <span class="badge bg-light text-dark">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        {{ equipo.ultimo_mantenimiento|date:"d/m/y" }}
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">
+                                        <i class="fas fa-times me-1"></i>Nunca
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% with fallas=equipo.falla_set.count %}
+                                    {% if fallas > 0 %}
+                                    <span class="badge bg-danger">{{ fallas }}</span>
+                                    {% else %}
+                                    <span class="badge bg-success">0</span>
+                                    {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'equipo_update' equipo.codigo %}" 
+                                            class="btn btn-outline-primary" 
+                                            title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'equipo_detail' equipo.codigo %}" 
+                                            class="btn btn-outline-info" 
+                                            title="Ver detalles">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="10" class="text-center py-5">
+                                    <div class="text-muted">
+                                        <i class="fas fa-exclamation-triangle fa-3x mb-3"></i>
+                                        <h5>No hay equipos disponibles para análisis</h5>
+                                        <p class="mb-3">Registre equipos en el sistema para comenzar el análisis predictivo.</p>
+                                        {% if request.user.perfilusuario.es_administrador %}
+                                        <a href="{% url 'admin:mantenimiento_equipo_add' %}" class="btn btn-primary">
+                                            <i class="fas fa-plus-circle me-1"></i>Registrar Equipo
+                                        </a>
+                                        {% else %}
+                                        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalRegistroRapido">
+                                            <i class="fas fa-bolt me-1"></i>Cargar Equipos de Ejemplo
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Información de selección y opciones -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" 
+                                   id="modo_avanzado" name="modo_avanzado">
+                            <label class="form-check-label" for="modo_avanzado">
+                                <i class="fas fa-sliders-h me-1"></i>
+                                <strong>Modo avanzado</strong>
+                                <span class="badge bg-warning text-dark ms-1">Manual</span>
+                                <small class="d-block text-muted mt-1">
+                                    Ingresar parámetros operativos manualmente para mayor precisión
+                                </small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-light border-0">
+                            <div class="card-body py-2 px-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <i class="fas fa-chart-pie text-primary me-1"></i>
+                                        <strong>Equipos seleccionados:</strong>
+                                    </div>
+                                    <div>
+                                        <span id="contadorSeleccionados" class="badge bg-primary fs-6">0</span>
+                                        <span class="text-muted ms-1">de {{ total_equipos }}</span>
+                                    </div>
+                                </div>
+                                <div class="progress mt-2" style="height: 5px;">
+                                    <div id="progressSeleccion" class="progress-bar bg-primary" 
+                                         style="width: 0%;" role="progressbar"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Botones de acción -->
+                <div class="d-flex flex-column flex-md-row justify-content-between pt-4 border-top">
+                    <div class="mb-2 mb-md-0">
+                        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Dashboard
+                        </a>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="reset" class="btn btn-outline-danger" id="btnReset">
+                            <i class="fas fa-times me-1"></i>Limpiar
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="btnEjecutar" 
+                                {% if not modelo_entrenado %}title="Modelo no entrenado - Resultados simulados"{% endif %}>
+                            <i class="fas fa-play me-1"></i>
+                            {% if modelo_entrenado %}
+                            Ejecutar Análisis IA
+                            {% else %}
+                            Ejecutar (Simulación)
+                            {% endif %}
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== TARJETAS DE INFORMACIÓN ==================== -->
+    <div class="row mt-4">
+        <div class="col-lg-4 mb-4 mb-lg-0">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>¿Cómo funciona el modelo?
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="small">El modelo <strong>Random Forest</strong> analiza 7 parámetros clave:</p>
+                    <ul class="small list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-clock text-primary me-2"></i>
+                            <strong>Horas operadas</strong> (día)
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-history text-primary me-2"></i>
+                            <strong>Horas totales</strong> acumuladas
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-thermometer-half text-danger me-2"></i>
+                            <strong>Temperatura</strong> del equipo
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-wave-square text-warning me-2"></i>
+                            <strong>Vibración</strong> (mm/s)
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-tachometer-alt text-info me-2"></i>
+                            <strong>Presión</strong> de operación
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-bolt text-success me-2"></i>
+                            <strong>Porcentaje de carga</strong>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-tint text-primary me-2"></i>
+                            <strong>Humedad</strong> ambiente
+                        </li>
+                    </ul>
+                    {% if recall_modelo %}
+                    <div class="alert alert-light small mb-0">
+                        <i class="fas fa-chart-line me-1"></i>
+                        <strong>Métricas del modelo:</strong><br>
+                        • Recall: {{ recall_modelo }}% (detecta 8 de cada 10 fallas)<br>
+                        • Precisión: {{ precision_modelo }}% (equilibrio entre falsas alarmas)<br>
+                        • ROC-AUC: 0.72 (capacidad discriminativa buena)
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 mb-4 mb-lg-0">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Niveles de Alerta
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-success small mb-3 p-2">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-check-circle fa-lg me-2"></i>
+                            <div>
+                                <strong>NORMAL (0-30%):</strong><br>
+                                Continuar operación normal, monitoreo rutinario
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-warning small mb-3 p-2">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-exclamation-circle fa-lg me-2"></i>
+                            <div>
+                                <strong>ADVERTENCIA (31-69%):</strong><br>
+                                Programar mantenimiento preventivo esta semana
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-danger small p-2">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-skull-crossbones fa-lg me-2"></i>
+                            <div>
+                                <strong>CRÍTICO (70-100%):</strong><br>
+                                DETENER OPERACIÓN - Mantenimiento correctivo URGENTE
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-clock me-2"></i>Último Análisis
+                    </h6>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    {% if ultimo_reporte %}
+                    <div class="text-center">
+                        <div class="display-4 text-primary mb-2">{{ ultimo_reporte.total_equipos }}</div>
+                        <p class="text-muted mb-1">equipos analizados</p>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <div class="small">
+                                    <span class="badge bg-danger">{{ ultimo_reporte.equipos_con_falla }}</span>
+                                    <span class="text-muted ms-1">Fallas</span>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="small">
+                                    <span class="badge bg-warning">{{ ultimo_reporte.equipos_mantenimiento }}</span>
+                                    <span class="text-muted ms-1">Mantenimiento</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="small text-muted mt-3 mb-2">
+                            <i class="fas fa-calendar me-1"></i>
+                            {{ ultimo_reporte.fecha_generacion|date:"d/m/Y H:i" }}
+                        </p>
+                        <a href="{% url 'resultado_prediccion' reporte_id=ultimo_reporte.id %}" 
+                           class="btn btn-sm btn-outline-primary mt-2">
+                            <i class="fas fa-eye me-1"></i>Ver detalles
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                        <p class="text-muted mb-0">No hay análisis previos</p>
+                        <p class="small text-muted">Realice su primer análisis predictivo</p>
+                        <i class="fas fa-arrow-up text-primary mt-2"></i>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODAL REGISTRO RÁPIDO ==================== -->
+<div class="modal fade" id="modalRegistroRapido" tabindex="-1" aria-labelledby="modalRegistroRapidoLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="modalRegistroRapidoLabel">
+                    <i class="fas fa-bolt me-2"></i>Registro Rápido de Equipos
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-3">
+                    <i class="fas fa-tools fa-3x text-success mb-3"></i>
+                    <h6>¿Desea cargar equipos de ejemplo?</h6>
+                </div>
+                <p>Se agregarán los siguientes equipos para realizar pruebas:</p>
+                <ul class="list-group list-group-flush mb-3">
+                    <li class="list-group-item">
+                        <i class="fas fa-motor text-primary me-2"></i>
+                        <strong>MOT-001</strong> - Motor Principal (Siemens)
+                    </li>
+                    <li class="list-group-item">
+                        <i class="fas fa-water text-primary me-2"></i>
+                        <strong>BOM-002</strong> - Bomba Hidráulica (Grundfos)
+                    </li>
+                    <li class="list-group-item">
+                        <i class="fas fa-wind text-primary me-2"></i>
+                        <strong>COM-003</strong> - Compresor Industrial (Atlas Copco)
+                    </li>
+                </ul>
+                <div class="alert alert-info small">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Los equipos se crearán con estado "Operativo" y datos de ejemplo.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>Cancelar
+                </button>
+                <form method="post" action="{% url 'registrar_equipos' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-plus-circle me-1"></i>Cargar Equipos
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODAL ELIMINAR EQUIPOS ==================== -->
+<div class="modal fade" id="modalEliminar" tabindex="-1" aria-labelledby="modalEliminarLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="modalEliminarLabel">
+                    <i class="fas fa-trash-alt me-2"></i>Eliminar Equipos
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'eliminar_equipos' %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Precaución:</strong> No se pueden eliminar equipos con registros de operación, fallas u órdenes de trabajo asociadas.
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th width="50">
+                                        <input type="checkbox" id="selectAllEliminar" class="form-check-input">
+                                    </th>
+                                    <th>Código</th>
+                                    <th>Nombre</th>
+                                    <th>Tipo</th>
+                                    <th>Estado</th>
+                                    <th>Registros</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for equipo in equipos %}
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" name="equipos_eliminar" 
+                                               value="{{ equipo.codigo }}" 
+                                               class="form-check-input eliminar-checkbox"
+                                               {% if equipo.registros_operacion.exists %}disabled{% endif %}>
+                                    </td>
+                                    <td><code>{{ equipo.codigo }}</code></td>
+                                    <td>{{ equipo.nombre }}</td>
+                                    <td>{{ equipo.get_tipo_display }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if equipo.estado == 'operativo' %}bg-success
+                                            {% elif equipo.estado == 'mantenimiento' %}bg-warning
+                                            {% else %}bg-danger{% endif %}">
+                                            {{ equipo.get_estado_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if equipo.registros_operacion.exists %}
+                                        <span class="badge bg-secondary" title="Tiene registros asociados">
+                                            <i class="fas fa-ban me-1"></i>No eliminable
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>Eliminable
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-3">
+                                        No hay equipos registrados en el sistema.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-danger" id="btnEliminar" disabled>
+                        <i class="fas fa-trash me-1"></i>Eliminar Seleccionados
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODAL DETALLES DE EQUIPO ==================== -->
+<div class="modal fade" id="modalDetallesEquipo" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-info-circle me-2"></i>Detalles del Equipo
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detallesEquipoContent">
+                <!-- Contenido cargado dinámicamente -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block javascript %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // ==================== VARIABLES GLOBALES ====================
+    const selectAll = document.getElementById('selectAll');
+    const checkboxes = document.querySelectorAll('.equipo-checkbox');
+    const contador = document.getElementById('contadorSeleccionados');
+    const progressSeleccion = document.getElementById('progressSeleccion');
+    const searchInput = document.getElementById('searchEquipos');
+    const btnEjecutar = document.getElementById('btnEjecutar');
+    const btnReset = document.getElementById('btnReset');
+    const totalEquipos = ( 'total_equipos|default:0' );
+    
+    // ==================== FUNCIONES ====================
+    function actualizarContador() {
+        const seleccionados = document.querySelectorAll('.equipo-checkbox:checked').length;
+        if (contador) contador.textContent = seleccionados;
+        
+        // Actualizar barra de progreso
+        if (progressSeleccion && totalEquipos > 0) {
+            const porcentaje = (seleccionados / totalEquipos) * 100;
+            progressSeleccion.style.width = porcentaje + '%';
+        }
+        
+        // Habilitar/deshabilitar botón ejecutar
+        if (btnEjecutar) {
+            btnEjecutar.disabled = seleccionados === 0;
+            if (seleccionados === 0) {
+                btnEjecutar.title = "Seleccione al menos un equipo";
+            } else {
+                btnEjecutar.title = "";
+            }
+        }
+        
+        // Actualizar selectAll
+        if (selectAll) {
+            selectAll.checked = seleccionados === checkboxes.length && checkboxes.length > 0;
+            selectAll.indeterminate = seleccionados > 0 && seleccionados < checkboxes.length;
+        }
+    }
+    
+    function filtrarEquipos() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const rows = document.querySelectorAll('.equipo-row');
+        
+        rows.forEach(row => {
+            const codigo = row.querySelector('[data-codigo]')?.dataset.codigo?.toLowerCase() || '';
+            const nombre = row.querySelector('[data-nombre]')?.dataset.nombre?.toLowerCase() || '';
+            const tipo = row.querySelector('[data-tipo]')?.dataset.tipo?.toLowerCase() || '';
+            const ubicacion = row.cells[4]?.textContent?.toLowerCase() || '';
+            
+            if (codigo.includes(searchTerm) || 
+                nombre.includes(searchTerm) || 
+                tipo.includes(searchTerm) ||
+                ubicacion.includes(searchTerm)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+    
+    // ==================== EVENT LISTENERS ====================
+    
+    // Select all
+    if (selectAll) {
+        selectAll.addEventListener('change', function() {
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+            actualizarContador();
+        });
+    }
+    
+    // Checkboxes individuales
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', actualizarContador);
+    });
+    
+    // Botón seleccionar todos
+    document.getElementById('btnSelectAll')?.addEventListener('click', function() {
+        checkboxes.forEach(checkbox => {
+            if (checkbox.closest('tr').style.display !== 'none') {
+                checkbox.checked = true;
+            }
+        });
+        actualizarContador();
+    });
+    
+    // Botón deseleccionar todos
+    document.getElementById('btnDeselectAll')?.addEventListener('click', function() {
+        checkboxes.forEach(checkbox => checkbox.checked = false);
+        if (selectAll) selectAll.checked = false;
+        actualizarContador();
+    });
+    
+    // Búsqueda
+    if (searchInput) {
+        searchInput.addEventListener('input', filtrarEquipos);
+    }
+    
+    // Botón limpiar búsqueda
+    document.getElementById('btnClearSearch')?.addEventListener('click', function() {
+        if (searchInput) {
+            searchInput.value = '';
+            filtrarEquipos();
+        }
+    });
+    
+    // Botón reset
+    if (btnReset) {
+        btnReset.addEventListener('click', function(e) {
+            e.preventDefault();
+            // Deseleccionar todos
+            checkboxes.forEach(checkbox => checkbox.checked = false);
+            if (selectAll) selectAll.checked = false;
+            actualizarContador();
+            // Limpiar búsqueda
+            if (searchInput) {
+                searchInput.value = '';
+                filtrarEquipos();
+            }
+            // Desmarcar modo avanzado
+            const modoAvanzado = document.getElementById('modo_avanzado');
+            if (modoAvanzado) modoAvanzado.checked = false;
+        });
+    }
+    
+    // Validación del formulario
+    document.getElementById('predictorForm')?.addEventListener('submit', function(e) {
+        const seleccionados = document.querySelectorAll('.equipo-checkbox:checked').length;
+        
+        if (seleccionados === 0) {
+            e.preventDefault();
+            Swal.fire({
+                icon: 'warning',
+                title: '¡Atención!',
+                text: 'Debe seleccionar al menos un equipo para el análisis.',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'Entendido'
+            });
+            return false;
+        }
+        
+        if (seleccionados > 20) {
+            if (!confirm(Va a analizar ${seleccionados} equipos. ¿Está seguro?)) {
+                e.preventDefault();
+                return false;
+            }
+        }
+        
+        // Mostrar loading
+        if (btnEjecutar) {
+            const originalText = btnEjecutar.innerHTML;
+            btnEjecutar.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Analizando...';
+            btnEjecutar.disabled = true;
+            
+            // Restaurar después de 30 segundos por si hay error
+            setTimeout(() => {
+                btnEjecutar.innerHTML = originalText;
+                btnEjecutar.disabled = false;
+            }, 30000);
+        }
+    });
+    
+    // ==================== MODAL ELIMINAR ====================
+    const selectAllEliminar = document.getElementById('selectAllEliminar');
+    const eliminarCheckboxes = document.querySelectorAll('.eliminar-checkbox');
+    const btnEliminar = document.getElementById('btnEliminar');
+    
+    if (selectAllEliminar) {
+        selectAllEliminar.addEventListener('change', function() {
+            eliminarCheckboxes.forEach(cb => {
+                if (!cb.disabled) cb.checked = this.checked;
+            });
+            actualizarBtnEliminar();
+        });
+    }
+    
+    eliminarCheckboxes.forEach(cb => {
+        cb.addEventListener('change', actualizarBtnEliminar);
+    });
+    
+    function actualizarBtnEliminar() {
+        if (!btnEliminar) return;
+        const seleccionados = document.querySelectorAll('.eliminar-checkbox:checked:not(:disabled)').length;
+        btnEliminar.disabled = seleccionados === 0;
+        btnEliminar.innerHTML = seleccionados > 0 
+            ? <i class="fas fa-trash me-1"></i>Eliminar (${seleccionados}) 
+            : '<i class="fas fa-trash me-1"></i>Eliminar Seleccionados';
+    }
+    
+    // ==================== INICIALIZACIÓN ====================
+    actualizarContador();
+    actualizarBtnEliminar();
+});
+
+// ==================== FUNCIÓN GLOBAL PARA DETALLES ====================
+function verDetalles(codigo) {
+    // Aquí puedes implementar una llamada AJAX para obtener detalles del equipo
+    // Por ahora, mostramos un modal con información básica
+    const modal = new bootstrap.Modal(document.getElementById('modalDetallesEquipo'));
+    const content = document.getElementById('detallesEquipoContent');
+    
+    // Buscar la fila del equipo
+    const row = document.querySelector(input[value="${codigo}"])?.closest('tr');
+    
+    if (row) {
+        const nombre = row.querySelector('[data-nombre]')?.dataset.nombre || '';
+        const tipo = row.cells[3]?.textContent?.trim() || '';
+        const ubicacion = row.cells[4]?.textContent?.trim() || '';
+        const estado = row.cells[5]?.textContent?.trim() || '';
+        const horas = row.cells[6]?.textContent?.trim() || '';
+        
+        content.innerHTML = `
+            <div class="text-center mb-3">
+                <i class="fas fa-cog fa-3x text-primary"></i>
+            </div>
+            <h6 class="text-center mb-3">${codigo} - ${nombre}</h6>
+            <table class="table table-sm">
+                <tr>
+                    <th>Tipo:</th>
+                    <td>${tipo}</td>
+                </tr>
+                <tr>
+                    <th>Ubicación:</th>
+                    <td>${ubicacion}</td>
+                </tr>
+                <tr>
+                    <th>Estado:</th>
+                    <td><span class="badge bg-${estado.includes('Operativo') ? 'success' : 'warning'}">${estado}</span></td>
+                </tr>
+                <tr>
+                    <th>Horas operación:</th>
+                    <td>${horas}</td>
+                </tr>
+            </table>
+        `;
+    } else {
+        content.innerHTML = '<p class="text-center text-muted">No se encontraron detalles del equipo.</p>';
+    }
+    
+    modal.show();
+}
+</script>
+
+<!-- SweetAlert2 para alertas bonitas -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+{% endblock %}

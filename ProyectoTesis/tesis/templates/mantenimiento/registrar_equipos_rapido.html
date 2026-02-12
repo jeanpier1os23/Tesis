@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-tools me-2"></i>Registro Rápido de Equipos
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h5>Estado actual:</h5>
+                        <p class="mb-1">📊 Total equipos: <strong>{{ total_equipos }}</strong></p>
+                        <p class="mb-0">✅ Equipos operativos: <strong>{{ equipos_operativos }}</strong></p>
+                    </div>
+                    
+                    <p class="mb-4">
+                        No hay equipos operativos en el sistema. 
+                        Haga clic en el botón para registrar equipos de ejemplo.
+                    </p>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-plus-circle me-2"></i>Registrar Equipos de Ejemplo
+                            </button>
+                            <a href="{% url 'predictor_tiempo_real' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-sync me-2"></i>Actualizar página
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

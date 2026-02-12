@@ -1,0 +1,15 @@
+REPORTE DE MANTENIMIENTO PREDICTIVO - FIEMEC
+""
+Número de Reporte:,REP-20260212-0009
+Fecha:,2026-02-12 12:35
+Técnico:,
+""
+RESUMEN
+Equipos Analizados:,1
+Falla Inminente:,0
+Requieren Mantenimiento:,1
+Probabilidad Promedio:,63.62%
+""
+RESULTADOS DETALLADOS
+Código,Nombre,Probabilidad,Alerta,Mantenimiento,Recomendación
+MF-003,Tubos Galvanicos,63.62%,ADVERTENCIA,SI,⚠️ **Programar mantenimiento en las próximas 48 horas** • Reducir carga operativa si es posible

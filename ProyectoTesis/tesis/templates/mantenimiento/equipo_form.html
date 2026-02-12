@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header {% if accion == 'Crear' %}bg-success{% else %}bg-primary{% endif %} text-white py-3">
+                    <h4 class="mb-0">
+                        <i class="fas {% if accion == 'Crear' %}fa-plus-circle{% else %}fa-edit{% endif %} me-2"></i>
+                        {{ titulo }}
+                    </h4>
+                </div>
+                
+                <div class="card-body p-4">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="row">
+                            <!-- Columna 1 -->
+                            <div class="col-md-6">
+                                <h5 class="mb-3 pb-2 border-bottom">Información Básica</h5>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Código del Equipo</label>
+                                    <input type="text" name="codigo" class="form-control {% if form.codigo.errors %}is-invalid{% endif %}" 
+                                           value="{{ form.codigo.value|default:'' }}" 
+                                           {% if accion == 'Actualizar' %}readonly{% endif %}>
+                                    {% if form.codigo.errors %}
+                                    <div class="invalid-feedback">{{ form.codigo.errors.0 }}</div>
+                                    {% endif %}
+                                    <div class="form-text">Identificador único del equipo</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Nombre del Equipo</label>
+                                    <input type="text" name="nombre" class="form-control {% if form.nombre.errors %}is-invalid{% endif %}" 
+                                           value="{{ form.nombre.value|default:'' }}" required>
+                                    {% if form.nombre.errors %}
+                                    <div class="invalid-feedback">{{ form.nombre.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Tipo</label>
+                                        <select name="tipo" class="form-select {% if form.tipo.errors %}is-invalid{% endif %}" required>
+                                            <option value="">Seleccione...</option>
+                                            {% for value, label in form.fields.tipo.choices %}
+                                            <option value="{{ value }}" {% if form.tipo.value == value %}selected{% endif %}>
+                                                {{ label }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                        {% if form.tipo.errors %}
+                                        <div class="invalid-feedback">{{ form.tipo.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Estado</label>
+                                        <select name="estado" class="form-select {% if form.estado.errors %}is-invalid{% endif %}" required>
+                                            {% for value, label in form.fields.estado.choices %}
+                                            <option value="{{ value }}" {% if form.estado.value == value %}selected{% endif %}>
+                                                {{ label }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                        {% if form.estado.errors %}
+                                        <div class="invalid-feedback">{{ form.estado.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Ubicación</label>
+                                    <input type="text" name="ubicacion" class="form-control {% if form.ubicacion.errors %}is-invalid{% endif %}" 
+                                           value="{{ form.ubicacion.value|default:'' }}" required>
+                                    {% if form.ubicacion.errors %}
+                                    <div class="invalid-feedback">{{ form.ubicacion.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <h5 class="mb-3 mt-4 pb-2 border-bottom">Fechas</h5>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Fecha Instalación</label>
+                                        <input type="date" name="fecha_instalacion" class="form-control {% if form.fecha_instalacion.errors %}is-invalid{% endif %}" 
+                                               value="{{ form.fecha_instalacion.value|date:'Y-m-d'|default:'' }}" required>
+                                        {% if form.fecha_instalacion.errors %}
+                                        <div class="invalid-feedback">{{ form.fecha_instalacion.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Último Mantenimiento</label>
+                                        <input type="date" name="ultimo_mantenimiento" class="form-control" 
+                                               value="{{ form.ultimo_mantenimiento.value|date:'Y-m-d'|default:'' }}">
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Próximo Mantenimiento</label>
+                                        <input type="date" name="proximo_mantenimiento" class="form-control" 
+                                               value="{{ form.proximo_mantenimiento.value|date:'Y-m-d'|default:'' }}">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Columna 2 -->
+                            <div class="col-md-6">
+                                <h5 class="mb-3 pb-2 border-bottom">Fabricante y Modelo</h5>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Marca</label>
+                                        <input type="text" name="marca" class="form-control {% if form.marca.errors %}is-invalid{% endif %}" 
+                                               value="{{ form.marca.value|default:'' }}" required>
+                                        {% if form.marca.errors %}
+                                        <div class="invalid-feedback">{{ form.marca.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Modelo</label>
+                                        <input type="text" name="modelo" class="form-control {% if form.modelo.errors %}is-invalid{% endif %}" 
+                                               value="{{ form.modelo.value|default:'' }}" required>
+                                        {% if form.modelo.errors %}
+                                        <div class="invalid-feedback">{{ form.modelo.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="col-12 mb-3">
+                                        <label class="form-label fw-bold">Número de Serie</label>
+                                        <input type="text" name="serial" class="form-control {% if form.serial.errors %}is-invalid{% endif %}" 
+                                               value="{{ form.serial.value|default:'' }}" required>
+                                        {% if form.serial.errors %}
+                                        <div class="invalid-feedback">{{ form.serial.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <h5 class="mb-3 mt-4 pb-2 border-bottom">Parámetros Técnicos</h5>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Potencia (KW)</label>
+                                        <input type="number" name="potencia_kw" step="0.01" 
+                                               class="form-control {% if form.potencia_kw.errors %}is-invalid{% endif %}" 
+                                               value="{{ form.potencia_kw.value|default:'' }}" required>
+                                        {% if form.potencia_kw.errors %}
+                                        <div class="invalid-feedback">{{ form.potencia_kw.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Voltaje (V)</label>
+                                        <input type="number" name="voltaje" step="0.1" 
+                                               class="form-control {% if form.voltaje.errors %}is-invalid{% endif %}" 
+                                               value="{{ form.voltaje.value|default:'' }}" required>
+                                        {% if form.voltaje.errors %}
+                                        <div class="invalid-feedback">{{ form.voltaje.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Corriente Nominal (A)</label>
+                                        <input type="number" name="corriente_nominal" step="0.01" 
+                                               class="form-control {% if form.corriente_nominal.errors %}is-invalid{% endif %}" 
+                                               value="{{ form.corriente_nominal.value|default:'' }}" required>
+                                        {% if form.corriente_nominal.errors %}
+                                        <div class="invalid-feedback">{{ form.corriente_nominal.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Horas Operación</label>
+                                        <input type="number" name="horas_operacion" 
+                                               class="form-control {% if form.horas_operacion.errors %}is-invalid{% endif %}" 
+                                               value="{{ form.horas_operacion.value|default:'0' }}" required>
+                                        {% if form.horas_operacion.errors %}
+                                        <div class="invalid-feedback">{{ form.horas_operacion.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Costo Adquisición</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">S/.</span>
+                                            <input type="number" name="costo_adquisicion" step="0.01" 
+                                                   class="form-control {% if form.costo_adquisicion.errors %}is-invalid{% endif %}" 
+                                                   value="{{ form.costo_adquisicion.value|default:'' }}" required>
+                                        </div>
+                                        {% if form.costo_adquisicion.errors %}
+                                        <div class="invalid-feedback">{{ form.costo_adquisicion.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Observaciones</label>
+                                    <textarea name="observaciones" rows="3" class="form-control">{{ form.observaciones.value|default:'' }}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'equipo_list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-1"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-{% if accion == 'Crear' %}success{% else %}primary{% endif %}">
+                                <i class="fas fa-save me-1"></i>{{ boton }}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

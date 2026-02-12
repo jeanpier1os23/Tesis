@@ -1,0 +1,350 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">
+                <i class="fas fa-info-circle text-primary me-2"></i>Detalles del Equipo
+            </h1>
+            <p class="text-muted mb-0">
+                <code>{{ equipo.codigo }}</code> - {{ equipo.nombre }}
+            </p>
+        </div>
+        
+        <div class="d-flex gap-2">
+            <a href="{% url 'equipo_update' equipo.pk %}" class="btn btn-primary">
+                <i class="fas fa-edit me-1"></i>Editar
+            </a>
+            <a href="{% url 'equipo_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Volver
+            </a>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Columna izquierda - Información general -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Información General
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <th>Código:</th>
+                            <td><code>{{ equipo.codigo }}</code></td>
+                        </tr>
+                        <tr>
+                            <th>Nombre:</th>
+                            <td>{{ equipo.nombre }}</td>
+                        </tr>
+                        <tr>
+                            <th>Tipo:</th>
+                            <td><span class="badge bg-info">{{ equipo.get_tipo_display }}</span></td>
+                        </tr>
+                        <tr>
+                            <th>Estado:</th>
+                            <td>
+                                <span class="badge 
+                                    {% if equipo.estado == 'operativo' %}bg-success
+                                    {% elif equipo.estado == 'mantenimiento' %}bg-warning text-dark
+                                    {% elif equipo.estado == 'falla' %}bg-danger
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ equipo.get_estado_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Ubicación:</th>
+                            <td>{{ equipo.ubicacion }}</td>
+                        </tr>
+                        <tr>
+                            <th>Fecha Instalación:</th>
+                            <td>{{ equipo.fecha_instalacion|date:"d/m/Y" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Último Mant.:</th>
+                            <td>{{ equipo.ultimo_mantenimiento|date:"d/m/Y"|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Próximo Mant.:</th>
+                            <td>{{ equipo.proximo_mantenimiento|date:"d/m/Y"|default:"-" }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cog me-2"></i>Especificaciones Técnicas
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <th>Marca:</th>
+                            <td>{{ equipo.marca }}</td>
+                        </tr>
+                        <tr>
+                            <th>Modelo:</th>
+                            <td>{{ equipo.modelo }}</td>
+                        </tr>
+                        <tr>
+                            <th>Serie:</th>
+                            <td><code>{{ equipo.serial }}</code></td>
+                        </tr>
+                        <tr>
+                            <th>Potencia:</th>
+                            <td>{{ equipo.potencia_kw }} KW</td>
+                        </tr>
+                        <tr>
+                            <th>Voltaje:</th>
+                            <td>{{ equipo.voltaje }} V</td>
+                        </tr>
+                        <tr>
+                            <th>Corriente:</th>
+                            <td>{{ equipo.corriente_nominal }} A</td>
+                        </tr>
+                        <tr>
+                            <th>Horas Operación:</th>
+                            <td>{{ equipo.horas_operacion }} h</td>
+                        </tr>
+                        <tr>
+                            <th>Costo Adquisición:</th>
+                            <td>S/. {{ equipo.costo_adquisicion }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            {% if equipo.observaciones %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-comment me-2"></i>Observaciones
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{{ equipo.observaciones }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Columna derecha - Registros y estadísticas -->
+        <div class="col-md-8">
+            <!-- Estadísticas rápidas -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-white-50 mb-1">Registros</h6>
+                                    <h3 class="mb-0">{{ total_registros }}</h3>
+                                </div>
+                                <i class="fas fa-database fa-2x opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm bg-danger text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-white-50 mb-1">Fallas</h6>
+                                    <h3 class="mb-0">{{ total_fallas }}</h3>
+                                </div>
+                                <i class="fas fa-exclamation-triangle fa-2x opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm bg-warning text-dark">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-dark-50 mb-1">Órdenes</h6>
+                                    <h3 class="mb-0">{{ total_ots }}</h3>
+                                </div>
+                                <i class="fas fa-clipboard-list fa-2x opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Última predicción -->
+            {% if ultima_prediccion %}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-robot me-2"></i>Última Predicción IA
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-4 text-center">
+                            <div class="display-4 
+                                {% if ultima_prediccion.probabilidad_falla >= 70 %}text-danger
+                                {% elif ultima_prediccion.probabilidad_falla >= 50 %}text-warning
+                                {% else %}text-success{% endif %}">
+                                {{ ultima_prediccion.probabilidad_falla }}%
+                            </div>
+                            <p class="text-muted mb-0">Probabilidad de Falla</p>
+                        </div>
+                        <div class="col-md-8">
+                            <table class="table table-sm">
+                                <tr>
+                                    <th>Fecha:</th>
+                                    <td>{{ ultima_prediccion.fecha_registro|date:"d/m/Y H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Nivel Alerta:</th>
+                                    <td>
+                                        <span class="badge 
+                                            {% if ultima_prediccion.nivel_alerta == 'critico' %}bg-danger
+                                            {% elif ultima_prediccion.nivel_alerta == 'advertencia' %}bg-warning text-dark
+                                            {% else %}bg-success{% endif %}">
+                                            {{ ultima_prediccion.nivel_alerta|upper }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Recomendación:</th>
+                                    <td>{{ ultima_prediccion.recomendacion }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Últimos registros de operación -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>Últimos Registros de Operación
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Temp</th>
+                                    <th>Vib</th>
+                                    <th>Pres</th>
+                                    <th>Carga</th>
+                                    <th>Prob</th>
+                                    <th>Alerta</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for reg in ultimos_registros %}
+                                <tr>
+                                    <td>{{ reg.fecha_registro|date:"d/m/Y H:i" }}</td>
+                                    <td>{{ reg.temperatura }}°C</td>
+                                    <td>{{ reg.vibracion }} mm/s</td>
+                                    <td>{{ reg.presion }} bar</td>
+                                    <td>{{ reg.carga_porcentual }}%</td>
+                                    <td>
+                                        {% if reg.probabilidad_falla %}
+                                        <div class="progress" style="height: 20px; width: 80px;">
+                                            <div class="progress-bar 
+                                                {% if reg.probabilidad_falla >= 70 %}bg-danger
+                                                {% elif reg.probabilidad_falla >= 50 %}bg-warning
+                                                {% else %}bg-success{% endif %}" 
+                                                style="width: {{ reg.probabilidad_falla }}%">
+                                                {{ reg.probabilidad_falla }}%
+                                            </div>
+                                        </div>
+                                        {% else %}
+                                        -
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if reg.nivel_alerta == 'critico' %}bg-danger
+                                            {% elif reg.nivel_alerta == 'advertencia' %}bg-warning text-dark
+                                            {% else %}bg-success{% endif %}">
+                                            {{ reg.nivel_alerta|upper }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-4">
+                                        No hay registros de operación
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Últimas fallas -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-circle me-2"></i>Historial de Fallas
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Tipo</th>
+                                    <th>Impacto</th>
+                                    <th>Parada</th>
+                                    <th>Costo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for falla in fallas %}
+                                <tr>
+                                    <td>{{ falla.fecha_falla|date:"d/m/Y H:i" }}</td>
+                                    <td>{{ falla.get_tipo_display }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if falla.impacto == 'critico' %}bg-danger
+                                            {% elif falla.impacto == 'grave' %}bg-warning
+                                            {% else %}bg-info{% endif %}">
+                                            {{ falla.get_impacto_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ falla.tiempo_parada_horas }} h</td>
+                                    <td>S/. {{ falla.costo_reparacion }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4">
+                                        No hay fallas registradas
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

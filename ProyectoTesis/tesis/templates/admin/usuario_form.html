@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}{% if object %}Editar Usuario{% else %}Crear Usuario{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg">
+                <div class="card-header {% if object %}bg-warning text-dark{% else %}bg-success text-white{% endif %}">
+                    <h4 class="mb-0">
+                        <i class="fas {% if object %}fa-edit{% else %}fa-user-plus{% endif %}"></i>
+                        {% if object %}Editar Usuario{% else %}Crear Nuevo Usuario{% endif %}
+                    </h4>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Mensaje informativo -->
+                    {% if mensaje %}
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-info-circle"></i> {{ mensaje }}</h5>
+                        <p class="mb-0">
+                            Esta funcionalidad estará disponible próximamente. 
+                            Por ahora, usa el <a href="/admin/auth/user/{% if object %}{{ object.id }}/change/{% else %}add/{% endif %}" 
+                               target="_blank" class="alert-link">Django Admin</a>.
+                        </p>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Formulario simulado -->
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="username" class="form-label">
+                                    <i class="fas fa-user"></i> Nombre de Usuario *
+                                </label>
+                                <input type="text" class="form-control" id="username" 
+                                       name="username" required 
+                                       value="{% if object %}{{ object.username }}{% endif %}">
+                                <div class="form-text">
+                                    Solo letras, números y @/./+/-/_
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">
+                                    <i class="fas fa-envelope"></i> Correo Electrónico *
+                                </label>
+                                <input type="email" class="form-control" id="email" 
+                                       name="email" required
+                                       value="{% if object %}{{ object.email }}{% endif %}">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="first_name" class="form-label">
+                                    <i class="fas fa-id-card"></i> Nombre
+                                </label>
+                                <input type="text" class="form-control" id="first_name" 
+                                       name="first_name"
+                                       value="{% if object %}{{ object.first_name }}{% endif %}">
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="last_name" class="form-label">
+                                    <i class="fas fa-id-card"></i> Apellido
+                                </label>
+                                <input type="text" class="form-control" id="last_name" 
+                                       name="last_name"
+                                       value="{% if object %}{{ object.last_name }}{% endif %}">
+                            </div>
+                        </div>
+                        
+                        {% if not object %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="password1" class="form-label">
+                                    <i class="fas fa-key"></i> Contraseña *
+                                </label>
+                                <input type="password" class="form-control" id="password1" 
+                                       name="password1" required>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="password2" class="form-label">
+                                    <i class="fas fa-check-circle"></i> Confirmar Contraseña *
+                                </label>
+                                <input type="password" class="form-control" id="password2" 
+                                       name="password2" required>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="tipo_usuario" class="form-label">
+                                    <i class="fas fa-user-tag"></i> Tipo de Usuario
+                                </label>
+                                <select class="form-select" id="tipo_usuario" name="tipo_usuario">
+                                    <option value="usuario">Usuario Regular</option>
+                                    <option value="tecnico">Técnico</option>
+                                    <option value="admin">Administrador</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="is_active" class="form-label">
+                                    <i class="fas fa-power-off"></i> Estado
+                                </label>
+                                <select class="form-select" id="is_active" name="is_active">
+                                    <option value="1" selected>Activo</option>
+                                    <option value="0">Inactivo</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="is_staff" name="is_staff">
+                                <label class="form-check-label" for="is_staff">
+                                    Es staff (acceso al Django Admin)
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="is_superuser" name="is_superuser">
+                                <label class="form-check-label" for="is_superuser">
+                                    Es superusuario (todos los permisos)
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save"></i> 
+                                {% if object %}Actualizar Usuario{% else %}Crear Usuario{% endif %}
+                            </button>
+                            <a href="{% url 'admin_usuario_list' %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                    
+                    <!-- Información adicional -->
+                    <div class="alert alert-warning mt-4">
+                        <h6><i class="fas fa-exclamation-triangle"></i> Notas importantes:</h6>
+                        <ul class="mb-0">
+                            <li>Los usuarios técnicos tienen acceso al módulo de mantenimiento predictivo</li>
+                            <li>Los administradores tienen acceso completo al sistema</li>
+                            <li>Los usuarios regulares solo tienen acceso al dashboard</li>
+                            <li>Los campos marcados con * son obligatorios</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="card-footer text-center">
+                    <small class="text-muted">
+                        <i class="fas fa-shield-alt"></i>
+                        La creación/edición de usuarios está auditada en el sistema.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Validación del formulario
+document.querySelector('form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const username = document.getElementById('username').value;
+    const email = document.getElementById('email').value;
+    
+    if (!username || !email) {
+        alert('Por favor, completa los campos obligatorios');
+        return;
+    }
+    
+    if (!object) {
+        const password1 = document.getElementById('password1').value;
+        const password2 = document.getElementById('password2').value;
+        
+        if (password1 !== password2) {
+            alert('Las contraseñas no coinciden');
+            return;
+        }
+        
+        if (password1.length < 8) {
+            alert('La contraseña debe tener al menos 8 caracteres');
+            return;
+        }
+    }
+    
+    // Simulación de envío
+    alert('Usuario guardado exitosamente (simulado)');
+    window.location.href = "{% url 'admin_usuario_list' %}";
+});
+</script>
+{% endblock %}

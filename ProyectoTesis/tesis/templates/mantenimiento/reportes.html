@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Reportes - Sistema de Mantenimiento{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-lg">
+        <div class="card-header bg-info text-white">
+            <h3 class="mb-0"><i class="fas fa-chart-pie"></i> Reportes y Análisis</h3>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info">
+                <h4><i class="fas fa-chart-line"></i> {{ mensaje }}</h4>
+                <p class="mb-0">
+                    Este módulo te permitirá generar reportes detallados sobre:
+                </p>
+                <ul>
+                    <li>Costos de mantenimiento (preventivo vs correctivo)</li>
+                    <li>Disponibilidad de equipos (MTBF, MTTR)</li>
+                    <li>Eficiencia del mantenimiento predictivo</li>
+                    <li>ROI del sistema de IA</li>
+                    <li>Tendencias y pronósticos</li>
+                </ul>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-dollar-sign fa-3x text-success mb-3"></i>
+                            <h5>Reporte de Costos</h5>
+                            <p class="text-muted">Análisis de costos de mantenimiento</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-chart-bar fa-3x text-primary mb-3"></i>
+                            <h5>Métricas de Equipos</h5>
+                            <p class="text-muted">Disponibilidad y eficiencia</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-robot fa-3x text-warning mb-3"></i>
+                            <h5>Validación IA</h5>
+                            <p class="text-muted">Efectividad del modelo predictivo</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

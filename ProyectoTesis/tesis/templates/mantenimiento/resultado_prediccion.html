@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultados de Predicción</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">FIEMEC - Resultados</a>
+        </div>
+    </nav>
+    
+    <div class="container mt-4">
+        <h1 class="mb-4">📊 Resultados del Reporte</h1>
+        
+        <div class="card mb-4">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Información del Reporte</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Número:</strong> {{ reporte.numero_reporte }}</p>
+                <p><strong>Fecha:</strong> {{ reporte.fecha_generacion }}</p>
+                <p><strong>Técnico:</strong> {{ reporte.tecnico.get_full_name }}</p>
+                <p><strong>Equipos analizados:</strong> {{ reporte.total_equipos }}</p>
+                <p><strong>Equipos con falla inminente:</strong> {{ reporte.equipos_con_falla }}</p>
+                <p><strong>Equipos que requieren mantenimiento:</strong> {{ reporte.equipos_mantenimiento }}</p>
+                <p><strong>Probabilidad promedio de falla:</strong> {{ reporte.probabilidad_promedio }}%</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Resultados por Equipo</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Equipo</th>
+                                <th>Probabilidad</th>
+                                <th>Alerta</th>
+                                <th>Mantenimiento</th>
+                                <th>Recomendación</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for resultado in resultados %}
+                            <tr>
+                                <td>{{ resultado.equipo.codigo }} - {{ resultado.equipo.nombre }}</td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar 
+                                            {% if resultado.probabilidad_falla >= 80 %}bg-danger
+                                            {% elif resultado.probabilidad_falla >= 60 %}bg-warning
+                                            {% elif resultado.probabilidad_falla >= 40 %}bg-info
+                                            {% else %}bg-success{% endif %}" 
+                                            style="width: {{ resultado.probabilidad_falla }}%">
+                                            {{ resultado.probabilidad_falla }}%
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if resultado.nivel_alerta == 'critico' %}bg-danger
+                                        {% elif resultado.nivel_alerta == 'advertencia' %}bg-warning
+                                        {% else %}bg-success{% endif %}">
+                                        {{ resultado.nivel_alerta|upper }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if resultado.requiere_mantenimiento %}
+                                    <span class="badge bg-warning">SÍ</span>
+                                    {% else %}
+                                    <span class="badge bg-success">NO</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ resultado.recomendacion }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <a href="{% url 'predictor_tiempo_real' %}" class="btn btn-primary">
+                ← Volver al Predictor
+            </a>
+            <a href="{% url 'descargar_reporte' reporte_id=reporte.id %}" class="btn btn-success ms-2">
+                📥 Descargar Reporte
+            </a>
+            <a href="{% url 'historial_reportes' %}" class="btn btn-info ms-2">
+                📋 Ver Historial
+            </a>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

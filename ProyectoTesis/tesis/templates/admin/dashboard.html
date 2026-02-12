@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - FIEMEC{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Header con bienvenida -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">
+                <i class="fas fa-tachometer-alt me-2" style="color: var(--accent-primary);"></i>
+                Dashboard
+            </h1>
+            <p class="text-muted mb-0">
+                Bienvenido de nuevo, <strong>{{ user.get_full_name|default:user.username }}</strong>
+            </p>
+        </div>
+        <div>
+            <span class="badge bg-gradient-primary px-3 py-2">
+                <i class="fas fa-calendar me-2"></i>{% now "d/m/Y" %}
+            </span>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-value">{{ total_equipos|default:"0" }}</div>
+                        <div class="stat-label">Equipos Activos</div>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-success">
+                        <i class="fas fa-arrow-up me-1"></i>+12% este mes
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-value">{{ alertas_activas|default:"0" }}</div>
+                        <div class="stat-label">Alertas Activas</div>
+                    </div>
+                    <div class="stat-icon" style="color: var(--accent-warning);">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-warning">
+                        <i class="fas fa-clock me-1"></i>{{ alertas_criticas|default:"0" }} críticas
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-value">{{ precision_modelo|default:"97.9" }}%</div>
+                        <div class="stat-label">Precisión IA</div>
+                    </div>
+                    <div class="stat-icon" style="color: var(--accent-success);">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-success">
+                        <i class="fas fa-check-circle me-1"></i>Recall: 82.2%
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-value">{{ reportes_mes|default:"24" }}</div>
+                        <div class="stat-label">Reportes Mes</div>
+                    </div>
+                    <div class="stat-icon" style="color: var(--accent-info);">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-info">
+                        <i class="fas fa-download me-1"></i>{{ reportes_nuevos|default:"8" }} nuevos
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráficos y tablas -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2" style="color: var(--accent-primary);"></i>
+                        Rendimiento de Equipos
+                    </h5>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            Últimos 7 días
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">Hoy</a></li>
+                            <li><a class="dropdown-item" href="#">Esta semana</a></li>
+                            <li><a class="dropdown-item" href="#">Este mes</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div style="height: 300px; background: var(--gray-800); border-radius: var(--border-radius-md); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-chart-bar fa-3x text-muted"></i>
+                        <span class="ms-3 text-muted">Gráfico de rendimiento (Chart.js)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-circle me-2" style="color: var(--accent-warning);"></i>
+                        Alertas Recientes
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item bg-transparent d-flex align-items-center">
+                            <span class="badge bg-danger me-3">CRÍTICO</span>
+                            <div class="flex-grow-1">
+                                <strong>Motor-001</strong>
+                                <small class="d-block text-muted">Temperatura alta</small>
+                            </div>
+                            <small class="text-muted">hace 5m</small>
+                        </div>
+                        <div class="list-group-item bg-transparent d-flex align-items-center">
+                            <span class="badge bg-warning me-3">ADVERTENCIA</span>
+                            <div class="flex-grow-1">
+                                <strong>Bomba-002</strong>
+                                <small class="d-block text-muted">Vibración excesiva</small>
+                            </div>
+                            <small class="text-muted">hace 15m</small>
+                        </div>
+                        <div class="list-group-item bg-transparent d-flex align-items-center">
+                            <span class="badge bg-info me-3">INFO</span>
+                            <div class="flex-grow-1">
+                                <strong>Compresor-003</strong>
+                                <small class="d-block text-muted">Mantenimiento programado</small>
+                            </div>
+                            <small class="text-muted">hace 1h</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer text-center">
+                    <a href="#" class="btn btn-sm btn-link">Ver todas las alertas</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Acceso rápido -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2" style="color: var(--accent-warning);"></i>
+                        Acceso Rápido
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <a href="{% url 'predictor_tiempo_real' %}" class="btn btn-outline-primary w-100 py-3">
+                                <i class="fas fa-robot fa-2x mb-2"></i>
+                                <div class="fw-bold">Predictor IA</div>
+                                <small class="text-muted">Análisis en tiempo real</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'equipo_list' %}" class="btn btn-outline-success w-100 py-3">
+                                <i class="fas fa-cogs fa-2x mb-2"></i>
+                                <div class="fw-bold">Equipos</div>
+                                <small class="text-muted">Gestión de equipos</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'historial_reportes' %}" class="btn btn-outline-info w-100 py-3">
+                                <i class="fas fa-file-alt fa-2x mb-2"></i>
+                                <div class="fw-bold">Reportes</div>
+                                <small class="text-muted">Historial y análisis</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'basedatos_list' %}" class="btn btn-outline-secondary w-100 py-3">
+                                <i class="fas fa-database fa-2x mb-2"></i>
+                                <div class="fw-bold">Base de Datos</div>
+                                <small class="text-muted">Registros históricos</small>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Aquí puedes agregar gráficos con Chart.js
+</script>
+{% endblock %}

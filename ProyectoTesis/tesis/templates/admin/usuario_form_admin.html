@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}{% if object %}Editar Usuario - Admin{% else %}Crear Usuario - Admin{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow-lg">
+                <div class="card-header {% if object %}bg-warning text-dark{% else %}bg-success text-white{% endif %}">
+                    <h4 class="mb-0">
+                        <i class="fas {% if object %}fa-edit{% else %}fa-user-plus{% endif %}"></i>
+                        {% if object %}Editar Usuario{% else %}Crear Nuevo Usuario{% endif %}
+                        <span class="badge bg-danger float-end">Modo Administrador</span>
+                    </h4>
+                </div>
+                
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <h5><i class="fas fa-user"></i> Información de Cuenta</h5>
+                                {% bootstrap_form form %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <h5><i class="fas fa-id-card"></i> Información del Perfil</h5>
+                                {% bootstrap_form perfil_form %}
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-exclamation-circle"></i> Notas importantes para administradores:</h6>
+                            <ul class="mb-0">
+                                <li>Puedes crear cualquier tipo de usuario (Admin, Técnico o Usuario)</li>
+                                <li>Los superusuarios tienen acceso completo a todo el sistema</li>
+                                <li>Los usuarios inactivos no pueden iniciar sesión</li>
+                                <li>Los campos de contraseña solo son necesarios al crear un nuevo usuario</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save"></i> 
+                                {% if object %}Actualizar Usuario{% else %}Crear Usuario{% endif %}
+                            </button>
+                            <a href="{% url 'admin_usuario_list' %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

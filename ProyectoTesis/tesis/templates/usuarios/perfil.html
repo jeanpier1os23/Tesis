@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Mi Perfil{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-4">
+            <!-- Tarjeta de información del usuario -->
+            <div class="card shadow-lg mb-4">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-circle fa-3x"></i>
+                    </h4>
+                </div>
+                <div class="card-body text-center">
+                    <h4>{{ user.username }}</h4>
+                    <p class="text-muted">{{ user.email }}</p>
+                    
+                    {% if perfil %}
+                    <span class="badge 
+                        {% if perfil.tipo_usuario == 'admin' %}bg-danger
+                        {% elif perfil.tipo_usuario == 'tecnico' %}bg-warning text-dark
+                        {% else %}bg-info{% endif %}">
+                        {{ perfil.get_tipo_usuario_display }}
+                    </span>
+                    {% endif %}
+                    
+                    <hr>
+                    
+                    <div class="text-start">
+                        <p><strong><i class="fas fa-calendar-alt"></i> Miembro desde:</strong><br>
+                           {{ user.date_joined|date:"d/m/Y" }}</p>
+                        
+                        <p><strong><i class="fas fa-sign-in-alt"></i> Último acceso:</strong><br>
+                           {% if user.last_login %}
+                              {{ user.last_login|date:"d/m/Y H:i" }}
+                           {% else %}
+                              Nunca
+                           {% endif %}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Acciones rápidas -->
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-bolt"></i> Acciones Rápidas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'cambiar_password' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-key"></i> Cambiar Contraseña
+                        </a>
+                        <a href="{% url 'dashboard' %}" class="btn btn-outline-success">
+                            <i class="fas fa-tachometer-alt"></i> Ir al Dashboard
+                        </a>
+                        <a href="{% url 'logout' %}" class="btn btn-outline-danger">
+                            <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <!-- Información detallada -->
+            <div class="card shadow-lg">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0"><i class="fas fa-id-card"></i> Información del Perfil</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-user"></i> Información Personal</h5>
+                            <table class="table table-sm">
+                                <tr>
+                                    <th>Nombre de Usuario:</th>
+                                    <td>{{ user.username }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Nombre:</th>
+                                    <td>{{ user.first_name|default:"No especificado" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Apellido:</th>
+                                    <td>{{ user.last_name|default:"No especificado" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Correo Electrónico:</th>
+                                    <td>{{ user.email|default:"No especificado" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-cogs"></i> Información del Sistema</h5>
+                            <table class="table table-sm">
+                                <tr>
+                                    <th>Rol:</th>
+                                    <td>
+                                        {% if perfil %}
+                                            {{ perfil.get_tipo_usuario_display }}
+                                        {% else %}
+                                            Usuario
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Estado:</th>
+                                    <td>
+                                        {% if user.is_active %}
+                                            <span class="badge bg-success">Activo</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Inactivo</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Superusuario:</th>
+                                    <td>
+                                        {% if user.is_superuser %}
+                                            <span class="badge bg-danger">Sí</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">No</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Staff:</th>
+                                    <td>
+                                        {% if user.is_staff %}
+                                            <span class="badge bg-warning text-dark">Sí</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">No</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Información de perfil extendido -->
+                    {% if perfil %}
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <h5><i class="fas fa-address-card"></i> Información Adicional</h5>
+                            <table class="table table-sm">
+                                <tr>
+                                    <th>Teléfono:</th>
+                                    <td>{{ perfil.telefono|default:"No especificado" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Fecha de Creación:</th>
+                                    <td>{{ perfil.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Última Actualización:</th>
+                                    <td>{{ perfil.fecha_actualizacion|date:"d/m/Y H:i" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Permisos según rol -->
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <h5><i class="fas fa-shield-alt"></i> Permisos y Accesos</h5>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <i class="fas fa-tachometer-alt fa-2x text-primary mb-2"></i>
+                                            <h6>Dashboard</h6>
+                                            <span class="badge bg-success">Acceso Total</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                {% if user.perfilusuario.es_tecnico or user.perfilusuario.es_administrador %}
+                                <div class="col-md-4">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <i class="fas fa-robot fa-2x text-success mb-2"></i>
+                                            <h6>Predictor IA</h6>
+                                            <span class="badge bg-success">Acceso Total</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                {% if user.perfilusuario.es_administrador %}
+                                <div class="col-md-4">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <i class="fas fa-users-cog fa-2x text-danger mb-2"></i>
+                                            <h6>Administración</h6>
+                                            <span class="badge bg-success">Acceso Total</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-footer text-center">
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle"></i>
+                        Para actualizar información de contacto, contacta al administrador del sistema.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

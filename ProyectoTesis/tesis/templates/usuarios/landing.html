@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Sistema de Mantenimiento Predictivo - FIEMEC{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Hero Section -->
+    <div class="bg-primary text-white py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <div class="container py-5">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="display-4 fw-bold mb-4">
+                        <i class="fas fa-robot"></i> Sistema de Mantenimiento Predictivo
+                    </h1>
+                    <p class="lead mb-4">
+                        Utilizando Inteligencia Artificial (Random Forest) para predecir fallas 
+                        en equipos electromecánicos y optimizar el mantenimiento en FIEMEC.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a href="{% url 'login' %}" class="btn btn-light btn-lg">
+                            <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                        </a>
+                        <button class="btn btn-outline-light btn-lg" onclick="scrollToFeatures()">
+                            <i class="fas fa-info-circle"></i> Más Información
+                        </button>
+                    </div>
+                </div>
+                <div class="col-lg-6 text-center">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2092/2092655.png" 
+                         alt="IA Mantenimiento" 
+                         class="img-fluid"
+                         style="max-height: 300px;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="container py-5" id="features">
+        <h2 class="text-center mb-5">Características del Sistema</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 text-center border-0 shadow">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-brain fa-3x text-primary"></i>
+                        </div>
+                        <h4 class="card-title">IA Predictiva</h4>
+                        <p class="card-text">
+                            Modelo Random Forest con más del 85% de precisión para predecir fallas en equipos.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center border-0 shadow">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-chart-line fa-3x text-success"></i>
+                        </div>
+                        <h4 class="card-title">Dashboard en Tiempo Real</h4>
+                        <p class="card-text">
+                            Monitoreo continuo de equipos con alertas tempranas y métricas de desempeño.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center border-0 shadow">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-user-shield fa-3x text-danger"></i>
+                        </div>
+                        <h4 class="card-title">Acceso por Roles</h4>
+                        <p class="card-text">
+                            Sistema de permisos diferenciados para Administradores, Técnicos y Usuarios.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Section -->
+    <div class="bg-light py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="card shadow-lg">
+                        <div class="card-header bg-dark text-white text-center">
+                            <h3 class="mb-0">
+                                <i class="fas fa-lock"></i> Acceso al Sistema
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="text-center mb-4">
+                                <h4>Selecciona tu tipo de usuario</h4>
+                                <p class="text-muted">Accede con tus credenciales</p>
+                            </div>
+                            
+                            <div class="row text-center mb-4">
+                                <div class="col-md-4">
+                                    <div class="p-3 border rounded">
+                                        <i class="fas fa-user-shield fa-2x text-danger mb-2"></i>
+                                        <h6>Administrador</h6>
+                                        <small class="text-muted">Acceso completo</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="p-3 border rounded">
+                                        <i class="fas fa-tools fa-2x text-warning mb-2"></i>
+                                        <h6>Técnico</h6>
+                                        <small class="text-muted">Mantenimiento predictivo</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="p-3 border rounded">
+                                        <i class="fas fa-user fa-2x text-info mb-2"></i>
+                                        <h6>Usuario</h6>
+                                        <small class="text-muted">Consulta y reportes</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <a href="{% url 'login' %}" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                                </a>
+                            </div>
+                            
+                            <div class="mt-4 text-center">
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle"></i>
+                                    Si no tienes credenciales, contacta al administrador del sistema.
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>FIEMEC</h5>
+                    <p>Sistema de Mantenimiento Predictivo</p>
+                    <p><small>Desarrollado con Django, PostgreSQL y Random Forest</small></p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <p><i class="fas fa-graduation-cap"></i> Proyecto de Tesis</p>
+                    <p><small>Precisión del modelo: 97.91%</small></p>
+                </div>
+            </div>
+            <hr class="bg-light">
+            <div class="text-center">
+                <small>&copy; {% now "Y" %} Sistema de Mantenimiento Predictivo FIEMEC</small>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<script>
+function scrollToFeatures() {
+    document.getElementById('features').scrollIntoView({
+        behavior: 'smooth'
+    });
+}
+</script>
+
+<style>
+.hero-section {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+}
+.card {
+    transition: transform 0.3s;
+}
+.card:hover {
+    transform: translateY(-5px);
+}
+</style>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Confirmar Desactivación de Usuario{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-exclamation-triangle"></i> Confirmar Desactivación
+                    </h4>
+                </div>
+                
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-user-slash fa-5x text-danger mb-3"></i>
+                        <h3>¿Desactivar Usuario?</h3>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h5>Usuario: {{ object.username }}</h5>
+                        <p class="mb-0">
+                            <strong>Nombre:</strong> {{ object.first_name }} {{ object.last_name }}<br>
+                            <strong>Email:</strong> {{ object.email }}<br>
+                            <strong>Tipo:</strong> {{ object.perfilusuario.get_tipo_usuario_display }}
+                        </p>
+                    </div>
+                    
+                    <p class="lead">
+                        ¿Estás seguro que deseas desactivar este usuario?<br>
+                        <small class="text-muted">
+                            El usuario no podrá iniciar sesión pero sus datos se mantendrán.
+                        </small>
+                    </p>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="fas fa-check"></i> Sí, Desactivar Usuario
+                            </button>
+                            <a href="{% url 'admin_usuario_list' %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="card-footer text-center">
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle"></i>
+                        Esta acción se puede revertir activando el usuario nuevamente.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

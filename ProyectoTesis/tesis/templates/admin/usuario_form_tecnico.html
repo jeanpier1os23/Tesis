@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Crear Nuevo Usuario - Técnico{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-plus"></i> Crear Nuevo Usuario
+                        <span class="badge bg-warning text-dark float-end">Modo Técnico</span>
+                    </h4>
+                </div>
+                
+                <div class="card-body">
+                    <div class="alert alert-warning mb-4">
+                        <h6><i class="fas fa-exclamation-triangle"></i> Permisos del Técnico</h6>
+                        <p class="mb-0">
+                            Como técnico, solo puedes crear <strong>usuarios regulares</strong>. 
+                            No puedes crear técnicos ni administradores.
+                        </p>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <h5><i class="fas fa-user"></i> Información de Cuenta</h5>
+                                {% bootstrap_form form %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <h5><i class="fas fa-id-card"></i> Información del Perfil</h5>
+                                {% bootstrap_form perfil_form %}
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-info-circle"></i> Información importante:</h6>
+                            <ul class="mb-0">
+                                <li>Todos los usuarios creados serán de tipo "Usuario Regular"</li>
+                                <li>El nuevo usuario recibirá un email con sus credenciales</li>
+                                <li>Debes proporcionar una contraseña segura (mínimo 8 caracteres)</li>
+                                <li>El usuario podrá cambiar su contraseña después del primer inicio de sesión</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save"></i> Crear Usuario
+                            </button>
+                            <a href="{% url 'tecnico_usuario_list' %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Validación adicional
+document.querySelector('form').addEventListener('submit', function(e) {
+    const password1 = document.getElementById('id_password1').value;
+    const password2 = document.getElementById('id_password2').value;
+    
+    if (password1 !== password2) {
+        e.preventDefault();
+        alert('Las contraseñas no coinciden');
+        return false;
+    }
+    
+    if (password1.length < 8) {
+        e.preventDefault();
+        alert('La contraseña debe tener al menos 8 caracteres');
+        return false;
+    }
+});
+</script>
+{% endblock %}
